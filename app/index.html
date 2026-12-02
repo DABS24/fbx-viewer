@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><title>FBX Viewer — Balarezo Studio</title>
+<link rel="icon" href="icon.svg">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+<link rel="stylesheet" href="theme.css">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem("fv.theme")||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark")}catch(e){document.documentElement.dataset.theme="dark"}</script>
+</head><body>
+<header class="glass">
+  <div class="brand"><img src="icon.svg" alt=""><div><b>FBX Viewer</b><small>BALAREZO STUDIO</small></div></div>
+  <button id="openBtn" class="primary" title="Open FBX, GLB, glTF or OBJ files (Ctrl+O). You can pick a model and its animations together.">Open…</button>
+  <button id="clearBtn" title="Remove everything from the viewer">Clear</button>
+  <span class="spacer"></span>
+  <nav class="seg" id="modeSeg" title="Gizmo mode">
+    <button data-mode="rotate" class="on" title="Rotate the selected bone (E)">Rotate</button>
+    <button data-mode="translate" title="Move the selected bone (W)">Move</button>
+  </nav>
+  <nav class="seg" id="spaceSeg" title="Gizmo space">
+    <button data-space="local" class="on" title="Gizmo follows the bone's own axes">Local</button>
+    <button data-space="world" title="Gizmo uses world axes">World</button>
+  </nav>
+  <button id="resetBoneBtn" title="Put the selected bone back to its original pose (Backspace)" disabled>Reset bone</button>
+  <span class="spacer"></span>
+  <button id="focusBtn" title="Frame the model (F). Use it if you moved too far away.">Focus</button>
+  <button id="themeBtn" title="Light / dark">Dark</button>
+  <button id="helpBtn" class="icon" title="Controls">?</button>
+</header>
+
+<aside id="left" class="glass">
+  <div class="title">Bones <span id="boneCount" class="muted"></span></div>
+  <input id="boneSearch" type="search" placeholder="Search bones…" aria-label="Search bones" autocomplete="off">
+  <div id="boneTree" role="tree" aria-label="Bones"><div class="empty">Open a file to see its bones.</div></div>
+</aside>
+
+<main id="viewport">
+  <div id="drop" hidden><div>Drop FBX, GLB, glTF or OBJ files</div></div>
+  <div id="emptyState">
+    <img src="icon.svg" alt="">
+    <h2>Open any FBX</h2>
+    <p>Model, animations, or both. Drop files here or press <kbd>Ctrl</kbd>+<kbd>O</kbd>.</p>
+    <button class="primary" onclick="document.getElementById('openBtn').click()">Open…</button>
+    <div class="credit"><span>A free tool by</span><img class="logo" alt="Balarezo Studio"></div>
+  </div>
+  <div id="viewChips" class="glass pill">
+    <button data-toggle="mesh" class="on" title="Mesh (M)">Mesh</button>
+    <button data-toggle="bones" class="on" title="Skeleton (B)">Bones</button>
+    <button data-toggle="wire" title="Wireframe">Wire</button>
+    <button data-toggle="grid" class="on" title="Grid (G)">Grid</button>
+  </div>
+  <div id="camSpeed" class="glass pill" hidden></div>
+</main>
+
+<aside id="right" class="glass">
+  <div class="title">File</div>
+  <dl id="fileInfo" class="info"><dt>Nothing loaded</dt></dl>
+  <div class="title">Animations</div>
+  <div id="animList"><div class="empty">No animations.</div></div>
+  <div class="title">Selected bone</div>
+  <dl id="boneInfo" class="info"><dt>Pick a bone in the list</dt></dl>
+</aside>
+
+<footer class="glass">
+  <button id="playBtn" class="icon" title="Play / pause (Space)" disabled>▶</button>
+  <input id="timeline" type="range" min="0" max="0" value="0" step="1" aria-label="Timeline" disabled>
+  <span id="frameLabel" class="mono">—</span>
+  <span class="madeby" title="FBX Viewer is a free tool by Balarezo Studio"><span>by</span><img class="logo" alt="Balarezo Studio"></span>
+  <select id="speedSel" aria-label="Playback speed" title="Playback speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+</footer>
+
+<dialog id="help" class="glass">
+  <h3>Viewport (Unreal style)</h3>
+  <table>
+    <tr><td>Right mouse + drag</td><td>Look around</td></tr>
+    <tr><td>Right mouse + <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / <kbd>Q</kbd><kbd>E</kbd></td><td>Fly · down / up · wheel = speed · Shift = faster</td></tr>
+    <tr><td>Left mouse + drag</td><td>Move forward / back and turn</td></tr>
+    <tr><td>Middle mouse + drag</td><td>Pan</td></tr>
+    <tr><td>Mouse wheel</td><td>Zoom</td></tr>
+    <tr><td><kbd>Alt</kbd> + Left / Right / Middle</td><td>Orbit / zoom / pan around the model</td></tr>
+    <tr><td><kbd>F</kbd></td><td>Focus the model (or the selected bone)</td></tr>
+  </table>
+  <h3>Bones</h3>
+  <table>
+    <tr><td>Click a bone in the list</td><td>Select it and show the gizmo</td></tr>
+    <tr><td><kbd>E</kbd> / <kbd>W</kbd></td><td>Rotate / Move</td></tr>
+    <tr><td><kbd>Backspace</kbd></td><td>Reset the selected bone</td></tr>
+    <tr><td><kbd>Esc</kbd></td><td>Deselect</td></tr>
+    <tr><td><kbd>Space</kbd> · <kbd>←</kbd> <kbd>→</kbd></td><td>Play / pause · step one frame</td></tr>
+  </table>
+  <p class="muted">Edits are for looking only. Nothing is saved to your files.</p>
+  <div class="about"><img class="logo" alt="Balarezo Studio"><span class="muted">FBX Viewer 1.0 · Free and open source (MIT)</span></div>
+  <div class="row"><button class="primary" onclick="this.closest('dialog').close()">Close</button></div>
+</dialog>
+<div id="toasts"></div>
+<input id="fileInput" type="file" accept=".fbx,.glb,.gltf,.obj" multiple hidden>
+<script type="module" src="js/app.js"></script>
+</body></html>

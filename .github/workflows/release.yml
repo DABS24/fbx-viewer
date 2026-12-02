@@ -1,0 +1,53 @@
+# Builds FBX Viewer from a tagged commit and publishes a GitHub Release.
+# Windows exe is code-signed through SignPath Foundation (free for open source) once the project is approved.
+name: release
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      SIGNPATH_API_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm i -g @neutralinojs/neu
+      - run: ./build.sh
+      - name: Upload unsigned Windows exe (input for SignPath)
+        id: upload-unsigned
+        uses: actions/upload-artifact@v4
+        with: { name: FBXViewer-windows-unsigned, path: dist/FBXViewer.exe }
+      - uses: actions/upload-artifact@v4
+        with: { name: FBXViewer-macOS, path: dist/FBXViewer-macOS.zip }
+
+      # ---- Code signing (SignPath Foundation). Enabled when the SIGNPATH_API_TOKEN secret exists. ----
+      - name: Sign Windows exe with SignPath
+        if: ${{ env.SIGNPATH_API_TOKEN != '' }}
+        uses: signpath/github-action-submit-signing-request@v1
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: fbx-viewer
+          signing-policy-slug: release-signing
+          github-artifact-id: ${{ steps.upload-unsigned.outputs.artifact-id }}
+          wait-for-completion: true
+          output-artifact-directory: dist/signed
+      - name: Use signed exe when available
+        run: if [ -f dist/signed/FBXViewer.exe ]; then cp dist/signed/FBXViewer.exe dist/FBXViewer.exe; fi
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/FBXViewer.exe
+            dist/FBXViewer-macOS.zip
+          generate_release_notes: true
