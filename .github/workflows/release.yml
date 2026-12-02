@@ -4,6 +4,8 @@ name: release
 on:
   push:
     tags: ["v*"]
+  release:
+    types: [published]
   workflow_dispatch:
 
 permissions:
@@ -44,10 +46,11 @@ jobs:
         run: if [ -f dist/signed/FBXViewer.exe ]; then cp dist/signed/FBXViewer.exe dist/FBXViewer.exe; fi
 
       - name: Publish GitHub Release
-        if: startsWith(github.ref, 'refs/tags/')
+        if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'release'
         uses: softprops/action-gh-release@v2
         with:
           files: |
             dist/FBXViewer.exe
             dist/FBXViewer-macOS.zip
           generate_release_notes: true
+          tag_name: ${{ github.event.release.tag_name || github.ref_name }}
