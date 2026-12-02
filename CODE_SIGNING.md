@@ -3,8 +3,8 @@
 Free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
 
 ## Team roles
-- Committers and reviewers: [Diego Balarezo](https://github.com/OWNER)
-- Approvers: [Diego Balarezo](https://github.com/OWNER)
+- Committers and reviewers: [Diego Balarezo](https://github.com/DABS24)
+- Approvers: [Diego Balarezo](https://github.com/DABS24)
 
 ## What is signed
 Only `FBXViewer.exe` built by the `release` GitHub Actions workflow from a tagged commit of this repository.
